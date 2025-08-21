@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Trading Compounding</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN for plotting graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            /* Lighter background */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            /* Align items to the top */
+            align-items: center;
+            padding: 2.5rem 1rem;
+            /* More padding top/bottom */
+        }
+
+        .container-wrapper {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            /* Consistent spacing between sections */
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            /* rounded-xl */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            /* Softer shadow */
+            padding: 2rem;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            /* Responsive grid */
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-card {
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            background-color: #f0f4f8;
+            /* Light blue-gray background */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .summary-card-label {
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .summary-card-value {
+            font-weight: 700;
+            font-size: 1.5rem;
+            /* Larger value font */
+        }
+
+        .chart-section {
+            height: 350px;
+            /* Slightly smaller chart height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #portfolioChart {
+            max-height: 100%;
+            max-width: 100%;
+            display: block;
+        }
+
+        .capital-input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .capital-input-group {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+            align-items: flex-end;
+            /* Align button to bottom of inputs */
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .capital-input-group>div {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .capital-input-group label {
+            font-size: 0.875rem;
+            /* text-sm */
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 0.25rem;
+            display: block;
+        }
+
+        .table-section {
+            overflow-x: auto;
+            /* Allow horizontal scroll for table */
+        }
+
+        .table-wrapper {
+            max-height: 500px;
+            /* Max height for table scroll */
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            /* Softer table border */
+            border-radius: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 1000px;
+            /* Ensure table is wide enough */
+        }
+
+        th,
+        td {
+            padding: 0.85rem 1.25rem;
+            /* Adjusted padding */
+            text-align: left;
+            border-bottom: 1px solid #edf2f7;
+            /* Lighter row separator */
+        }
+
+        th {
+            background-color: #f0f4f8;
+            /* Light header background */
+            font-weight: 600;
+            color: #4a5568;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            color: #2d3748;
+            /* Darker text for readability */
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background-color: #f7fafc;
+            /* Very light hover */
+        }
+
+        input[type="date"],
+        input[type="number"],
+        input[type="text"],
+        select {
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #cbd5e0;
+            border-radius: 0.375rem;
+            /* rounded-md */
+            width: 100%;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s ease-in-out;
+            background-color: #ffffff;
+            font-size: 0.9rem;
+        }
+
+        input[type="date"]:focus,
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+            /* Softer focus ring */
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            padding: 0.8rem 1.6rem;
+            border-radius: 0.5rem;
+            /* rounded-lg */
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            /* Softer button shadow */
+        }
+
+        .button-primary {
+            background-color: #4f46e5;
+            /* Indigo */
+            color: white;
+        }
+
+        .button-primary:hover {
+            background-color: #4338ca;
+            transform: translateY(-1px);
+        }
+
+        .button-success {
+            background-color: #10b981;
+            /* Green */
+            color: white;
+        }
+
+        .button-success:hover {
+            background-color: #059669;
+            transform: translateY(-1px);
+        }
+
+        .button-info {
+            background-color: #3b82f6;
+            /* Blue */
+            color: white;
+        }
+
+        .button-info:hover {
+            background-color: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .button-danger {
+            background-color: #ef4444;
+            /* Red */
+            color: white;
+        }
+
+        .button-danger:hover {
+            background-color: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .button-delete {
+            background-color: #9ca3af;
+            /* Gray for delete */
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.3rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .button-delete:hover {
+            background-color: #6b7280;
+        }
+
+        .profit-text {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .loss-text {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        .zero-text {
+            color: #6b7280;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-wrapper">
+        <div class="header-section">
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-2">� Jurnal Trading Compounding</h1>
+            <p class="text-gray-600 text-lg">Lacak perkembangan modal Anda. Modal awal: <span
+                    id="headerInitialCapitalSpan" class="font-bold text-green-700">$10,000.00</span></p>
+        </div>
+
+        <!-- Section to set Initial Capital -->
+        <div class="card capital-input-section">
+            <h2 class="text-xl font-bold text-gray-800">Atur Modal Awal</h2>
+            <div class="capital-input-group">
+                <div>
+                    <label for="initialCapitalInput">Modal Awal (USD)</label>
+                    <input type="number" id="initialCapitalInput" placeholder="Contoh: 10000">
+                </div>
+                <button id="setInitialCapitalBtn" class="button button-primary">Atur Modal Awal</button>
+            </div>
+            <p class="text-sm text-gray-500 text-center mt-2">Ini akan mengatur ulang modal awal dari jurnal Anda.</p>
+        </div>
+
+        <!-- Overall Summary Card -->
+        <div class="card summary-grid">
+            <div class="summary-card">
+                <span class="summary-card-label">Total Portofolio Saat Ini</span>
+                <span id="currentPortfolioValue" class="summary-card-value profit-text">$10,000.00</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-card-label">Profit/Loss Keseluruhan</span>
+                <span id="overallPnL" class="summary-card-value zero-text">$0.00</span>
+            </div>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="card chart-section">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Perkembangan Portofolio</h2>
+            <canvas id="portfolioChart"></canvas>
+        </div>
+
+        <!-- Capital Adjustment Section -->
+        <div class="card capital-input-section">
+            <h2 class="text-xl font-bold text-gray-800">Tambah / Kurangi Modal</h2>
+            <div class="capital-input-group">
+                <div>
+                    <label for="capitalAmount">Jumlah (USD)</label>
+                    <input type="number" id="capitalAmount" placeholder="Contoh: 500">
+                </div>
+                <div>
+                    <label for="capitalDate">Tanggal</label>
+                    <input type="date" id="capitalDate">
+                </div>
+                <button id="addCapitalBtn" class="button button-success">Tambah Modal</button>
+            </div>
+            <p class="text-sm text-gray-500 text-center mt-2">Masukkan nilai positif untuk menambah, negatif untuk
+                mengurangi.</p>
+        </div>
+
+        <!-- Main Trading Journal Table -->
+        <div class="card table-section">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Detail Transaksi</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Tipe</th>
+                            <th>Win / Lose</th>
+                            <th>Modal Awal (USD)</th>
+                            <th>Lot</th>
+                            <th>Expect Profit (USD)</th>
+                            <th>Realized Profit (USD)</th>
+                            <th>Realized P&L (%)</th>
+                            <th>Modal Akhir (USD)</th>
+                            <th>Catatan</th>
+                            <th>Aksi</th> <!-- New column for delete button -->
+                        </tr>
+                    </thead>
+                    <tbody id="journalBody">
+                        <!-- Rows will be added here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="action-buttons">
+                <button id="addRowBtn" class="button button-primary">Tambah Transaksi Baru</button>
+                <button id="exportDataBtn" class="button button-info">Export ke Spreadsheet</button>
+                <button id="clearDataBtn" class="button button-danger">Bersihkan Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variable for the user-set initial capital
+        let baseInitialCapital = 10000; // Default value
+
+        const expectedProfitWinRate = 0.03; // +3% expected profit for Win
+        const expectedProfitLoseRate = -0.01; // -1% expected profit for Lose
+
+        // Define specific loss percentages for dropdown
+        const fixedLossRates = {
+            '0.5%': -0.005,
+            '1.0%': -0.01
+        };
+
+        // Define specific profit percentages for dropdown
+        const fixedProfitRates = {
+            '0.5%': 0.005,
+            '1.0%': 0.01,
+            '2.0%': 0.02,
+            '3.0%': 0.03
+        };
+
+        const journalBody = document.getElementById('journalBody');
+        const addRowBtn = document.getElementById('addRowBtn');
+        const exportDataBtn = document.getElementById('exportDataBtn');
+        const clearDataBtn = document.getElementById('clearDataBtn');
+        const portfolioChartCanvas = document.getElementById('portfolioChart');
+        const capitalAmountInput = document.getElementById('capitalAmount');
+        const capitalDateInput = document.getElementById('capitalDate');
+        const addCapitalBtn = document.getElementById('addCapitalBtn');
+
+        // Elements for summary card
+        const currentPortfolioValueSpan = document.getElementById('currentPortfolioValue');
+        const overallPnLSpan = document.getElementById('overallPnL');
+
+        // New elements for setting initial capital
+        const initialCapitalInput = document.getElementById('initialCapitalInput');
+        const setInitialCapitalBtn = document.getElementById('setInitialCapitalBtn');
+        const headerInitialCapitalSpan = document.getElementById('headerInitialCapitalSpan');
+
+        let portfolioChart;
+        let rows = [];
+
+        // --- Fungsi Utilitas ---
+
+        // Memformat angka menjadi format mata uang USD
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        // Memformat angka menjadi persentase
+        function formatPercentage(value) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'percent',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        // --- Fungsi Ringkasan Kartu ---
+        function updateSummaryCards() {
+            let currentPortfolioValue = baseInitialCapital;
+            if (rows.length > 0) {
+                currentPortfolioValue = rows[rows.length - 1].modalAkhir;
+            }
+
+            const totalExternalCapital = rows.filter(row => row.type === 'deposit')
+                .reduce((sum, current) => sum + (parseFloat(current.realizedProfit) || 0), 0);
+
+            const overallPnL = currentPortfolioValue - (baseInitialCapital + totalExternalCapital);
+
+            currentPortfolioValueSpan.textContent = formatCurrency(currentPortfolioValue);
+            overallPnLSpan.textContent = formatCurrency(overallPnL);
+
+            overallPnLSpan.classList.remove('profit-text', 'loss-text', 'zero-text');
+            if (overallPnL > 0) {
+                overallPnLSpan.classList.add('profit-text');
+            } else if (overallPnL < 0) {
+                overallPnLSpan.classList.add('loss-text');
+            } else {
+                overallPnLSpan.classList.add('zero-text');
+            }
+        }
+
+        // --- Fungsi Penyimpanan Data (localStorage) ---
+
+        // Menyimpan data jurnal ke localStorage
+        function saveData() {
+            try {
+                localStorage.setItem('tradingJournalData', JSON.stringify(rows));
+                localStorage.setItem('baseInitialCapital', baseInitialCapital.toString());
+                console.log('Data saved to localStorage.');
+            } catch (e) {
+                console.error('Error saving data to localStorage:', e);
+            }
+        }
+
+        // Memuat data jurnal dari localStorage
+        function loadData() {
+            try {
+                const storedBaseCapital = localStorage.getItem('baseInitialCapital');
+                if (storedBaseCapital) {
+                    baseInitialCapital = parseFloat(storedBaseCapital);
+                    initialCapitalInput.value = baseInitialCapital;
+                    headerInitialCapitalSpan.textContent = formatCurrency(baseInitialCapital);
+                } else {
+                    initialCapitalInput.value = baseInitialCapital;
+                    headerInitialCapitalSpan.textContent = formatCurrency(baseInitialCapital);
+                }
+
+                const storedData = localStorage.getItem('tradingJournalData');
+                if (storedData) {
+                    rows = JSON.parse(storedData);
+                    console.log('Data loaded from localStorage.');
+                    // Re-calculate all rows to ensure consistency after load
+                    rows.forEach((_, index) => updateRowCalculations(index, false));
+                } else {
+                    // No stored rows, so 'rows' remains empty.
+                    // The UI will reflect an empty table.
+                }
+            } catch (e) {
+                console.error('Error loading data from localStorage:', e);
+                clearData(false); // Clear data if corrupted
+            }
+        }
+
+        // Membersihkan data dari localStorage
+        function clearData(promptUser = true) {
+            if (promptUser) {
+                if (!confirm("Apakah Anda yakin ingin menghapus semua data jurnal?")) {
+                    return;
+                }
+            }
+            localStorage.removeItem('tradingJournalData');
+            localStorage.removeItem('baseInitialCapital');
+
+            baseInitialCapital = 10000; // Reset to default
+            initialCapitalInput.value = baseInitialCapital;
+            headerInitialCapitalSpan.textContent = formatCurrency(baseInitialCapital);
+
+            rows = []; // Clear all rows
+            renderTable(); // Re-render empty table
+            updateChart(); // Update chart to show initial capital only
+            updateSummaryCards(); // Update summary cards to initial state
+            console.log('Data cleared from localStorage.');
+        }
+
+        // --- Fungsi Logika Jurnal ---
+
+        // Fungsi untuk memperbarui base initial capital
+        function updateBaseInitialCapital() {
+            const newCapital = parseFloat(initialCapitalInput.value);
+            if (isNaN(newCapital) || newCapital <= 0) {
+                alert("Mohon masukkan modal awal yang valid (angka positif).");
+                return;
+            }
+
+            baseInitialCapital = newCapital;
+            headerInitialCapitalSpan.textContent = formatCurrency(baseInitialCapital);
+
+            // Re-calculate all rows from the beginning to reflect new base capital
+            if (rows.length > 0) {
+                rows[0].modalAwal = baseInitialCapital;
+                updateRowCalculations(0); // Cascade changes from the first row
+            } else {
+                // If no rows, simply update summary and chart
+                updateSummaryCards();
+                updateChart();
+            }
+            saveData();
+        }
+
+        // Menambahkan baris baru ke tabel (bisa trade atau deposit)
+        function addRow(type = 'trade', amount = 0, date = '') {
+            let note = '';
+            if (type === 'deposit') {
+                note = (amount >= 0 ? 'Deposit' : 'Withdraw');
+            }
+
+            const newRow = {
+                tanggal: date || '',
+                type: type,
+                winLose: (type === 'deposit' ? (amount >= 0 ? 'Deposit' : 'Withdraw') : ''),
+                modalAwal: 0,
+                lot: (type === 'deposit' ? 'N/A' : ''),
+                expectProfit: 0,
+                realizedProfit: (type === 'deposit' ? amount : null),
+                realizedPnL: 0,
+                modalAkhir: 0,
+                catatan: note
+            };
+
+            const rowIndex = rows.length;
+            if (rowIndex === 0) {
+                newRow.modalAwal = baseInitialCapital;
+                newRow.modalAkhir = newRow.modalAwal + (type === 'deposit' ? amount : 0);
+            } else {
+                newRow.modalAwal = rows[rowIndex - 1].modalAkhir;
+                newRow.modalAkhir = newRow.modalAwal + (type === 'deposit' ? amount : 0);
+            }
+
+            rows.push(newRow);
+            renderTable();
+            saveData();
+            updateChart();
+            updateSummaryCards();
+        }
+
+        // Fungsi untuk menghapus baris data
+        function deleteRow(indexToDelete) {
+            if (!confirm("Apakah Anda yakin ingin menghapus baris ini?")) {
+                return; // Stop if user cancels
+            }
+
+            rows.splice(indexToDelete, 1); // Remove the row
+
+            // Re-calculate all subsequent rows' modalAwal to fix cascade
+            // If rows is not empty, start recalculation from the deleted index (or 0 if first row deleted)
+            if (rows.length > 0) {
+                const startIndex = indexToDelete > 0 ? indexToDelete : 0;
+                // If the first row was deleted, its modalAwal should now be baseInitialCapital
+                if (startIndex === 0) {
+                    rows[0].modalAwal = baseInitialCapital;
+                }
+                updateRowCalculations(startIndex); // This will cascade and save data
+            } else {
+                // If all rows are deleted, reset to empty state
+                renderTable();
+                saveData();
+                updateChart();
+                updateSummaryCards();
+            }
+        }
+
+
+        // Fungsi untuk menambah modal dari input terpisah
+        function handleAddCapital() {
+            const amount = parseFloat(capitalAmountInput.value);
+            const date = capitalDateInput.value;
+
+            if (isNaN(amount) || amount === 0) {
+                alert("Mohon masukkan jumlah modal yang valid.");
+                return;
+            }
+            if (!date) {
+                alert("Mohon masukkan tanggal penambahan modal.");
+                return;
+            }
+
+            addRow('deposit', amount, date);
+
+            // Clear inputs
+            capitalAmountInput.value = '';
+            capitalDateInput.value = '';
+        }
+
+
+        // Memperbarui perhitungan pada baris tertentu
+        function updateRowCalculations(index, shouldSave = true) {
+            const rowData = rows[index];
+
+            // Set modalAwal for the current row based on previous row's modalAkhir
+            if (index > 0) {
+                rowData.modalAwal = rows[index - 1].modalAkhir;
+            } else {
+                rowData.modalAwal = baseInitialCapital; // First row uses baseInitialCapital
+            }
+
+            // Only perform trade-specific calculations for 'trade' type rows
+            if (rowData.type === 'trade') {
+                if (rowData.winLose === 'Win') {
+                    rowData.expectProfit = rowData.modalAwal * expectedProfitWinRate;
+                } else if (rowData.winLose === 'Lose') {
+                    rowData.expectProfit = rowData.modalAwal * expectedProfitLoseRate;
+                } else {
+                    rowData.expectProfit = 0;
+                }
+
+                rowData.realizedProfit = parseFloat(rowData.realizedProfit) || 0;
+
+                if (rowData.modalAwal !== 0) {
+                    rowData.realizedPnL = rowData.realizedProfit / rowData.modalAwal;
+                } else {
+                    rowData.realizedPnL = 0;
+                }
+            } else if (rowData.type === 'deposit') {
+                rowData.expectProfit = 0;
+                rowData.realizedPnL = 0;
+                rowData.realizedProfit = parseFloat(rowData.realizedProfit) || 0;
+            }
+
+            // Calculate Modal Akhir for all types of rows
+            rowData.modalAkhir = rowData.modalAwal + rowData.realizedProfit;
+
+            // Update Modal Awal for the next row and cascade
+            if (index + 1 < rows.length) {
+                rows[index + 1].modalAwal = rowData.modalAkhir;
+                updateRowCalculations(index + 1, false);
+            }
+
+            renderTable();
+            if (shouldSave) {
+                saveData();
+            }
+            updateChart();
+            updateSummaryCards();
+        }
+
+        // --- Fungsi Render Tabel ---
+
+        // Merender (menggambar ulang) seluruh tabel
+        function renderTable() {
+            journalBody.innerHTML = '';
+
+            rows.forEach((rowData, index) => {
+                const tr = document.createElement('tr');
+
+                // Kolom Tanggal
+                const tdDate = document.createElement('td');
+                const dateInput = document.createElement('input');
+                dateInput.type = 'date';
+                dateInput.value = rowData.tanggal || '';
+                dateInput.disabled = (rowData.type === 'deposit' && rowData.tanggal);
+                dateInput.onchange = (e) => {
+                    rowData.tanggal = e.target.value;
+                    saveData();
+                    updateChart();
+                };
+                tdDate.appendChild(dateInput);
+                tr.appendChild(tdDate);
+
+                // Kolom Tipe
+                const tdType = document.createElement('td');
+                tdType.textContent = (rowData.type === 'deposit') ? (rowData.realizedProfit >= 0 ? 'Deposit' : 'Withdraw') : 'Trading';
+                tdType.classList.add(
+                    rowData.type === 'deposit' ? (rowData.realizedProfit >= 0 ? 'text-blue-600' : 'text-red-600') : 'text-purple-600',
+                    'font-semibold'
+                );
+                tr.appendChild(tdType);
+
+                // Kolom Win / Lose
+                const tdWinLose = document.createElement('td');
+                if (rowData.type === 'trade') {
+                    const winLoseSelect = document.createElement('select');
+                    winLoseSelect.innerHTML = `
+                        <option value="">Pilih</option>
+                        <option value="Win">Win</option>
+                        <option value="Lose">Lose</option>
+                    `;
+                    winLoseSelect.value = rowData.winLose || '';
+                    winLoseSelect.onchange = (e) => {
+                        rowData.winLose = e.target.value;
+                        rowData.realizedProfit = null; // Reset realizedProfit when winLose changes to show empty input
+                        updateRowCalculations(index);
+                    };
+                    tdWinLose.appendChild(winLoseSelect);
+                } else {
+                    tdWinLose.textContent = (rowData.realizedProfit >= 0 ? 'Deposit' : 'Withdraw');
+                    tdWinLose.classList.add(rowData.realizedProfit >= 0 ? 'text-blue-500' : 'text-red-500');
+                }
+                tr.appendChild(tdWinLose);
+
+
+                // Kolom Modal Awal (Otomatis)
+                const tdModalAwal = document.createElement('td');
+                tdModalAwal.textContent = formatCurrency(rowData.modalAwal);
+                tr.appendChild(tdModalAwal);
+
+                // Kolom Lot (Dropdown/Disabled)
+                const tdLot = document.createElement('td');
+                if (rowData.type === 'trade') {
+                    const lotSelect = document.createElement('select');
+                    lotSelect.innerHTML = `
+                        <option value="">Pilih Lot</option>
+                        <option value="0.05">0.05</option>
+                        <option value="0.1">0.1</option>
+                        <option value="0.3">0.3</option>
+                    `;
+                    lotSelect.value = rowData.lot || '';
+                    lotSelect.onchange = (e) => {
+                        rowData.lot = parseFloat(e.target.value) || '';
+                        saveData();
+                    };
+                    tdLot.appendChild(lotSelect);
+                } else {
+                    tdLot.textContent = 'N/A';
+                    tdLot.classList.add('text-gray-400');
+                }
+                tr.appendChild(tdLot);
+
+
+                // Kolom Expect Profit (Otomatis/Disabled)
+                const tdExpectProfit = document.createElement('td');
+                if (rowData.type === 'trade') {
+                    tdExpectProfit.textContent = formatCurrency(rowData.expectProfit);
+                } else {
+                    tdExpectProfit.textContent = 'N/A';
+                    tdExpectProfit.classList.add('text-gray-400');
+                }
+                tr.appendChild(tdExpectProfit);
+
+
+                // Kolom Realized Profit (Dropdown Persen / Manual Input / Read-only for Deposit/Withdraw)
+                const tdRealizedProfit = document.createElement('td');
+                if (rowData.type === 'deposit') {
+                    tdRealizedProfit.textContent = formatCurrency(rowData.realizedProfit);
+                    tdRealizedProfit.classList.add('font-semibold', rowData.realizedProfit >= 0 ? 'profit-text' : 'loss-text');
+                } else {
+                    const realizedProfitSelect = document.createElement('select');
+                    let optionsHtml = '<option value="">Pilih %</option>';
+
+                    if (rowData.winLose === 'Lose') {
+                        for (const label in fixedLossRates) {
+                            optionsHtml += `<option value="${fixedLossRates[label]}">${label}</option>`;
+                        }
+                    } else if (rowData.winLose === 'Win') {
+                        for (const label in fixedProfitRates) {
+                            optionsHtml += `<option value="${fixedProfitRates[label]}">+${label}</option>`;
+                        }
+                    }
+
+                    realizedProfitSelect.innerHTML = optionsHtml;
+
+                    let currentRealizedPercentageValue = '';
+                    if (rowData.modalAwal !== 0 && rowData.realizedProfit !== null && rowData.realizedProfit !== 0) {
+                        const calculatedRealizedRate = rowData.realizedProfit / rowData.modalAwal;
+                        let targetRates = (rowData.winLose === 'Lose') ? fixedLossRates : fixedProfitRates;
+
+                        for (const label in targetRates) {
+                            if (Math.abs(calculatedRealizedRate - targetRates[label]) < 0.000001) {
+                                currentRealizedPercentageValue = targetRates[label].toString();
+                                break;
+                            }
+                        }
+                    }
+                    realizedProfitSelect.value = currentRealizedPercentageValue;
+
+
+                    realizedProfitSelect.onchange = (e) => {
+                        const selectedRate = parseFloat(e.target.value);
+                        if (!isNaN(selectedRate)) {
+                            rowData.realizedProfit = rowData.modalAwal * selectedRate;
+                        } else {
+                            rowData.realizedProfit = null;
+                        }
+                        updateRowCalculations(index);
+                    };
+
+                    if (rowData.winLose === '') {
+                        const manualInput = document.createElement('input');
+                        manualInput.type = 'number';
+                        manualInput.step = '0.01';
+                        manualInput.value = rowData.realizedProfit === null || rowData.realizedProfit === 0 ? '' : rowData.realizedProfit;
+                        manualInput.placeholder = 'Masukkan profit/rugi (USD)';
+                        manualInput.oninput = (e) => {
+                            rowData.realizedProfit = parseFloat(e.target.value) || null;
+                            updateRowCalculations(index);
+                        };
+                        tdRealizedProfit.appendChild(manualInput);
+                    } else {
+                        tdRealizedProfit.appendChild(realizedProfitSelect);
+                    }
+                }
+
+                tr.appendChild(tdRealizedProfit);
+
+                // Kolom Realized P&L (%) (Otomatis/Disabled)
+                const tdRealizedPnL = document.createElement('td');
+                if (rowData.type === 'trade') {
+                    tdRealizedPnL.textContent = formatPercentage(rowData.realizedPnL);
+                    if (rowData.realizedPnL > 0) {
+                        tdRealizedPnL.classList.add('profit-text');
+                    } else if (rowData.realizedPnL < 0) {
+                        tdRealizedPnL.classList.add('loss-text');
+                    } else {
+                        tdRealizedPnL.classList.add('zero-text');
+                    }
+                } else {
+                    tdRealizedPnL.textContent = 'N/A';
+                    tdRealizedPnL.classList.add('text-gray-400');
+                }
+                tr.appendChild(tdRealizedPnL);
+
+                // Kolom Modal Akhir (Otomatis)
+                const tdModalAkhir = document.createElement('td');
+                tdModalAkhir.textContent = formatCurrency(rowData.modalAkhir);
+                tr.appendChild(tdModalAkhir);
+
+                // Kolom Catatan (Input Manual / Otomatis untuk Modal)
+                const tdCatatan = document.createElement('td');
+                const catatanInput = document.createElement('input');
+                catatanInput.type = 'text';
+                catatanInput.value = rowData.catatan || '';
+                catatanInput.placeholder = (rowData.type === 'deposit' ? 'Detail Deposit/Withdraw...' : 'Tambah catatan...');
+                catatanInput.disabled = (rowData.type === 'deposit');
+                catatanInput.oninput = (e) => {
+                    rowData.catatan = e.target.value;
+                    saveData();
+                };
+                tdCatatan.appendChild(catatanInput);
+                tr.appendChild(tdCatatan);
+
+                // Kolom Aksi (Delete Button)
+                const tdAction = document.createElement('td');
+                const deleteButton = document.createElement('button');
+                deleteButton.textContent = 'Hapus';
+                deleteButton.classList.add('button', 'button-delete');
+                deleteButton.onclick = () => deleteRow(index); // Attach delete function
+                tdAction.appendChild(deleteButton);
+                tr.appendChild(tdAction);
+
+                journalBody.appendChild(tr);
+            });
+        }
+
+        // --- Fungsi Export ke Spreadsheet (CSV) ---
+        function exportToCsv() {
+            if (!confirm("Apakah Anda yakin ingin meng-export data jurnal ke spreadsheet (CSV)?")) {
+                return;
+            }
+
+            const csvHeaders = [
+                "Tanggal",
+                "Tipe Transaksi",
+                "Win / Lose (Type)",
+                "Modal Awal (USD)",
+                "Lot",
+                "Expect Profit (USD)",
+                "Realized Profit (USD)",
+                "Realized P&L (%)",
+                "Modal Akhir (USD)",
+                "Catatan"
+            ].map(header => `"${header}"`).join(',');
+
+            const csvRows = [];
+            csvRows.push(csvHeaders);
+
+            rows.forEach(rowData => {
+                const values = [
+                    rowData.tanggal,
+                    (rowData.type === 'deposit' ? (rowData.realizedProfit >= 0 ? 'Deposit' : 'Withdraw') : 'Trading'),
+                    rowData.winLose,
+                    rowData.modalAwal,
+                    rowData.lot,
+                    rowData.expectProfit,
+                    rowData.realizedProfit,
+                    rowData.realizedPnL,
+                    rowData.modalAkhir,
+                    rowData.catatan
+                ].map(value => {
+                    if (value === null || typeof value === 'undefined') {
+                        return '';
+                    }
+                    if (typeof value === 'number') {
+                        if (String(value).includes('.') && String(value).length > 5 && (value > -1 && value < 1) && value !== 0) {
+                            return (value * 100).toFixed(2) + '%';
+                        }
+                        return value;
+                    }
+                    let stringValue = String(value);
+                    if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n') || stringValue.includes('\r')) {
+                        return `"${stringValue.replace(/"/g, '""')}"`;
+                    }
+                    return stringValue;
+                });
+                csvRows.push(values.join(','));
+            });
+
+            // --- Calculate Summary Statistics ---
+            const tradeRows = rows.filter(row => row.type === 'trade');
+            const totalTrades = tradeRows.length;
+            const winTrades = tradeRows.filter(row => row.winLose === 'Win').length;
+            const loseTrades = tradeRows.filter(row => row.winLose === 'Lose').length;
+
+            let winRate = 0;
+            if (totalTrades > 0) {
+                winRate = (winTrades / totalTrades) * 100;
+            }
+
+            const winRealizedPnLs = tradeRows.filter(row => row.winLose === 'Win' && typeof row.realizedPnL === 'number' && row.realizedPnL > 0)
+                .map(row => row.realizedPnL);
+            let avgRealizedProfitPercent = 0;
+            if (winRealizedPnLs.length > 0) {
+                const sumWinPnL = winRealizedPnLs.reduce((sum, current) => sum + current, 0);
+                avgRealizedProfitPercent = (sumWinPnL / winRealizedPnLs.length) * 100;
+            }
+
+            const loseRealizedPnLs = tradeRows.filter(row => row.winLose === 'Lose' && typeof row.realizedPnL === 'number' && row.realizedPnL < 0)
+                .map(row => row.realizedPnL);
+            let avgRealizedLossPercent = 0;
+            if (loseRealizedPnLs.length > 0) {
+                const sumLosePnL = loseRealizedPnLs.reduce((sum, current) => sum + current, 0);
+                avgRealizedLossPercent = (sumLosePnL / loseRealizedPnLs.length) * 100;
+            }
+
+            const totalCapitalAdjustments = rows.filter(row => row.type === 'deposit')
+                .reduce((sum, current) => sum + (parseFloat(current.realizedProfit) || 0), 0);
+
+            csvRows.push('');
+            csvRows.push(`"STATISTIK RINGKASAN TRANSAKSI"`);
+            csvRows.push(`"Total Transaksi Trading",${totalTrades}`);
+            csvRows.push(`"Jumlah Win",${winTrades}`);
+            csvRows.push(`"Jumlah Lose",${loseTrades}`);
+            csvRows.push(`"Win Rate Trading (%)","${winRate.toFixed(2)}%"`);
+            csvRows.push(`"Rata-rata Realized Profit (%)","${avgRealizedProfitPercent.toFixed(2)}%"`);
+            csvRows.push(`"Rata-rata Realized Loss (%)","${avgRealizedLossPercent.toFixed(2)}%"`);
+            csvRows.push('');
+            csvRows.push(`"TOTAL PENYESUAIAN MODAL"`);
+            csvRows.push(`"Total Modal Ditambah/Dikurangi (USD)",${totalCapitalAdjustments.toFixed(2)}`);
+
+            const csvString = csvRows.join('\n');
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'jurnal_trading.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+
+        // --- Fungsi Grafik ---
+
+        function initializeChart() {
+            const ctx = portfolioChartCanvas.getContext('2d');
+            if (portfolioChart) {
+                portfolioChart.destroy();
+            }
+            portfolioChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Modal Portofolio (USD)',
+                        data: [],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Perkembangan Modal Portofolio',
+                            font: {
+                                size: 18
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return context.dataset.label + ': ' + formatCurrency(context.raw);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Tanggal'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Modal (USD)'
+                            },
+                            beginAtZero: false,
+                            ticks: {
+                                callback: function (value, index, values) {
+                                    return formatCurrency(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart() {
+            if (!portfolioChart) {
+                initializeChart();
+            }
+
+            const datedRows = rows.filter(row => row.tanggal).sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
+            const labels = datedRows.map(row => row.tanggal);
+            const data = datedRows.map(row => row.modalAkhir);
+
+            if (labels.length === 0) {
+                // If no data, show a single point at initial capital
+                portfolioChart.data.labels = ['Mulai']; // A label for the starting point
+                portfolioChart.data.datasets[0].data = [baseInitialCapital];
+                portfolioChart.data.datasets[0].borderColor = '#6b7280';
+                portfolioChart.data.datasets[0].backgroundColor = 'rgba(107, 114, 128, 0.2)';
+            } else {
+                portfolioChart.data.labels = labels;
+                portfolioChart.data.datasets[0].data = data;
+                portfolioChart.data.datasets[0].borderColor = '#4f46e5';
+                portfolioChart.data.datasets[0].backgroundColor = 'rgba(79, 70, 229, 0.2)';
+            }
+            portfolioChart.update();
+        }
+
+        // --- Event Listener ---
+
+        addRowBtn.addEventListener('click', () => addRow('trade'));
+        exportDataBtn.addEventListener('click', exportToCsv);
+        clearDataBtn.addEventListener('click', clearData);
+        addCapitalBtn.addEventListener('click', handleAddCapital);
+        setInitialCapitalBtn.addEventListener('click', updateBaseInitialCapital);
+
+        // --- Inisialisasi Aplikasi ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            initializeChart();
+            updateChart();
+            updateSummaryCards();
+        });
+    </script>
+</body>
+
+</html>
+�
